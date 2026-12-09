@@ -4,7 +4,7 @@
 #!homepage = https://github.com/miaoshououdezhi/Proxy
 #!icon = https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Logo/aliyun-logo-icon.png
 # Source: https://github.com/felixonmars/dnsmasq-china-list
-# Source-SHA256: d1f6b9b2e798af88b675c588d00e5e10f4add0a30e9429eabfd23a8544aa0cc0
+# Source-SHA256: 7d5276bc24c615be52cc7e16d6f35d3e13bf5886c59370e7808b545915188ded
 # Selected: 121 roots; skipped missing roots: 9
 [Host]
 *.cn = server:https://dns.alidns.com/dns-query
