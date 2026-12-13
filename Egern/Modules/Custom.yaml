@@ -408,9 +408,9 @@ rules:
       match: "hcaptcha.com"
       policy: "AI"
   # Cloudflare 验证域名仅做精确匹配。此规则也会影响其他网站调用同一域名的请求。
-  - domain:
-      match: "challenges.cloudflare.com"
-      policy: "AI"
+  # - domain:
+  #    match: "challenges.cloudflare.com"
+  #    policy: "AI"
 
   # 身份验证与用户核验。
   - domain_suffix:
