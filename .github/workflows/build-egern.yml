@@ -1,0 +1,66 @@
+name: Build Egern routing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Egern/Modules/Custom.yaml
+      - Egern/Sources/Order.yaml
+      - scripts/build_egern.rb
+      - .github/workflows/build-egern.yml
+  schedule:
+    - cron: '37 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: egern-routing-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Build module from the latest custom rules
+        run: ruby scripts/build_egern.rb
+
+      - name: Refresh both IP families on schedule or manual run
+        if: github.event_name != 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lists="$(mktemp -d)"
+          trap 'rm -rf "$lists"' EXIT
+          upstream=MetaCubeX/meta-rules-dat
+          revision="$(git ls-remote "https://github.com/$upstream.git" refs/heads/meta | cut -f1)"
+          [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
+          echo "Source commit $revision"
+          for tag in private telegram netflix google cn; do
+            curl --fail --silent --show-error --location --retry 3 --retry-all-errors \
+              --connect-timeout 10 --max-time 45 \
+              "https://raw.githubusercontent.com/$upstream/$revision/geo/geoip/$tag.list" \
+              --output "$lists/$tag.list"
+          done
+          ruby scripts/build_egern.rb --lists "$lists"
+
+      - name: Commit validated changes together
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- Egern/Modules/Routing.yaml Egern/Rules/*-IP.yaml
+          if git diff --cached --quiet; then
+            echo "No generated changes."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update Egern routing and validated IP sets'
+          git push origin HEAD:main
