@@ -7,10 +7,12 @@ require 'ipaddr'
 require 'pathname'
 require 'fileutils'
 
+# 目录名与远程 URL 必须对应。SOURCES 将仓库文件名前缀映射到上游 LIST 文件名。
 ROOT = Pathname.new(__dir__).parent / 'Egern'
 URL = 'https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Egern/Rules/'
 SOURCES = { 'Private' => 'private', 'Telegram' => 'telegram', 'Netflix' => 'netflix',
             'Google' => 'google', 'China' => 'cn' }.freeze
+# 校验时使用主配置中的策略名。新建策略组后，要同时维护这里的允许列表。
 POLICIES = %w[DIRECT REJECT General WI-FI Mobile Stream Social Games AI Pay Apple].freeze
 IPS = %w[ip_cidr ip_cidr6].freeze
 DOMAINS = %w[domain domain_suffix domain_keyword domain_wildcard domain_regex].freeze
@@ -19,6 +21,7 @@ def check(ok, msg)
   raise ArgumentError, msg unless ok
 end
 
+# 先检查语法树中的重复键，避免同名 rules 或 policy 在读取时互相覆盖。
 def reject_duplicates(node, file)
   if node.mapping?
     keys = node.children.each_slice(2).map { |k, _| k.value }
@@ -34,6 +37,7 @@ def parse(text, file)
   YAML.safe_load(text, aliases: false, filename: file.to_s)
 end
 
+# 验证地址族和网络边界。用规范化数值识别同一 IPv6 网段的不同写法。
 def cidr(s, v6)
   check(s.is_a?(String) && s.match?(%r{\A[0-9a-fA-F:.]+/[0-9]{1,3}\z}), "无效 CIDR 格式")
   net = IPAddr.new(s)
@@ -42,6 +46,7 @@ def cidr(s, v6)
   [net.ipv6?, net.to_i, net.prefix]
 end
 
+# 个人区只接受域名和 IP。外部 rule_set 统一由公共顺序文件管理。
 def check_rules(rows, public_sets: false)
   check(rows.is_a?(Array), 'rules 必须是列表')
   rows.each_with_index do |row, i|
@@ -85,18 +90,42 @@ def check_ips(data, file)
   end
 end
 
+# 将上游 LIST 分开写入 IPv4、IPv6 两个集合。下列说明也会在每日更新时生成。
 def ip_text(stem, source)
   nets = source.readlines(chomp: true).map(&:strip).reject { |v| v.empty? || v.start_with?('#') }
   v6, v4 = nets.partition { |s| s.include?(':') }
-  lines = ["# 由 scripts/build_egern.rb 转为 Egern 双栈规则集。",
+  title = { 'cn' => '中国大陆', 'private' => '私有与保留地址',
+            'telegram' => 'Telegram', 'netflix' => 'Netflix', 'google' => 'Google' }.fetch(stem)
+  lines = ["# Egern  ·  #{title}  ·  公共 IP 规则集",
+           "# 自动生成。手写例外请改 Modules/Custom.yaml，更改整组出口请改 Sources/Order.yaml。",
+           "# 匹配任一网段即命中。no_resolve 只检查已知 IP，不为匹配本表额外查询 DNS。",
            "# 上游 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/#{stem}.list",
            "# 上游许可见同目录 LICENSE。", 'no_resolve: true']
   [v4, v6].zip(IPS).each do |entries, kind|
+    lines << ''
+    lines << "# #{kind == 'ip_cidr' ? 'IPv4' : 'IPv6'} 网段  ·  #{entries.length} 条"
     lines << "#{kind}_set:"
     entries.each { |net| lines << "  - #{net.to_json}" }
   end
   lines.join("\n") + "\n"
 end
+
+# 以下标题按公共规则名定位，不按行号定位。手写规则按实际连续策略分段。
+# 只输出说明和分隔行，不改变原有匹配顺序。
+SECTION_NOTES = {
+  'adblockfilters' => '广告过滤 · 217heidai 与 MetaCubeX',
+  'private_domain' => '内网、私有地址与国内银行',
+  'openai_domain' => 'AI 与通信服务',
+  'appletv_domain' => '流媒体',
+  'apple_cn_domain' => 'Apple 与大陆资源',
+  'steamcn_domain' => '游戏及其国内资源',
+  'telegram_domain' => '社交与通信',
+  'paypal_domain' => '支付与交易',
+  'github_domain' => '开发与软件',
+  'alibaba_domain' => '国内服务',
+  'Telegram-IP' => '服务 IP 规则集',
+  'cn_domain' => '区域分流 · 未命中时回到主配置的兜底规则'
+}.freeze
 
 def build_module
   custom = parse((ROOT / 'Modules/Custom.yaml').read, 'Custom.yaml')
@@ -115,20 +144,35 @@ def build_module
   check(own.sort == SOURCES.keys.map { |n| "#{URL}#{n}-IP.yaml" }.sort, '本仓库 IP 引用不完整')
   config = { 'name' => 'Egern Routing', 'description' => '真实 IP 例外与有序分流。修改 Modules/Custom.yaml 后自动构建。',
              'real_ip_domains' => real, 'rules' => rules }
-  lines = ['# 自动生成。请编辑 Egern/Modules/Custom.yaml，不要直接修改本文件。']
+  first_custom = order['before'].length
+  after_custom = first_custom + custom['rules'].length
+  lines = ['# Egern  ·  客户端加载的完整分流模块',
+           '# 自动生成，请勿直接修改。个人规则改 Modules/Custom.yaml，公共顺序改 Sources/Order.yaml。',
+           '# 查找「个人分流开始」可查看合并后的手写规则。请勿在主配置中重复加载 Custom.yaml。']
   config.each do |key, val|
     if !val.is_a?(Array) || val.empty?
       lines << "#{key}: #{val.to_json}"
     elsif key == 'real_ip_domains'
+      lines << '' << '# 01  真实 IP 域名例外 · 仅控制 Fake IP，出口由下方 rules 决定。'
       lines << "#{key}:"
       val.each { |s| lines << "  - #{s.to_json}" }
     else
+      lines << '' << '# 02  分流规则 · 按顺序匹配，命中后停止。'
       lines << "#{key}:"
       val.each_with_index do |row, i|
-        lines << '  # 基础出口、广告与内网' if i == 0
-        lines << '  # 个人分流' if i == order['before'].size
-        lines << '  # 服务与区域分流' if i == order['before'].size + custom['rules'].size
         kind, args = row.first
+        lines << '  # A  公共前置规则 · DoH 服务器出口' if i.zero?
+        lines << '' << '  # ===== B  个人分流开始 · 来源 Modules/Custom.yaml =====' if i == first_custom
+        if i == after_custom
+          lines << '  # ===== 个人分流结束 =====' << '' << '  # C  公共业务与区域规则'
+        end
+        if (first_custom...after_custom).cover?(i)
+          if i == first_custom || val[i - 1].values.first['policy'] != args['policy']
+            lines << "  # 手写规则 · #{args.fetch('policy')}"
+          end
+        elsif kind == 'rule_set' && (title = SECTION_NOTES[args['name']])
+          lines << '' << "  # #{title}"
+        end
         lines << "  - #{kind}:"
         args.each { |k, v| lines << "      #{k}: #{v.to_json}" }
       end
@@ -149,6 +193,7 @@ SOURCES.each do |name, stem|
   if input
     text = ip_text(stem, input / "#{stem}.list")
     counts = check_ips(parse(text, path.basename), name)
+    # 对每个地址族单独检查，防止上游截断或空响应冲掉已有网段。
     if old
       old.zip(counts).each do |last, current|
         check(current * 2 >= last, "#{name} 单一地址族网段数骤降超过一半，保留原文件")
