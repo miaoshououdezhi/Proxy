@@ -1,9 +1,17 @@
-# Egern · 公共分流顺序
-# 构建时在 before 和 after 之间插入 Modules/Custom.yaml 中的 rules。
-# 前两项与主配置的 DoH 入口一致，确保模块先参与匹配时出口也相同。
+# =============================================================================
+# Egern  ·  公共分流顺序
+# =============================================================================
+# 只在更换公共规则源、调整整组出口或修改优先级时编辑这里。
+# 新增网站或个人 IP 时请编辑 Egern/Modules/Custom.yaml 的 02.00 区。
+# 构建顺序  before → Custom.yaml 中的 rules → after。每个请求采用首条命中的规则。
+# name 方便排查，match 是来源，policy 是出口，update_interval 以秒计。
+# 43200 为 12 小时，86400 为 24 小时。相同来源只需引用一次。
+#
+# A  在个人分流之前执行。DoH 两项与主配置一致，避免合并先后影响出口。
 before:
 
-  # DoH 入口
+  # ---------------------------------------------------------------------------
+  # 01  DoH 服务器出口  ·  阿里直连，Cloudflare 走 General
   - ip_cidr:
       match: "223.5.5.5/32"
       policy: "DIRECT"
@@ -13,7 +21,9 @@ before:
       policy: "General"
       no_resolve: true
 
-  # 广告过滤
+  # ---------------------------------------------------------------------------
+  # 02  广告拦截  ·  先匹配 217heidai 完整版，再匹配 MetaCubeX 广告域名
+  # 两组均会拒绝请求。个人规则无法覆盖这里已被拦截的域名。
   - rule_set:
       name: "adblockfilters"
       match: "https://raw.githubusercontent.com/217heidai/adblockfilters/dist/adblockmihomo.yaml"
@@ -25,7 +35,8 @@ before:
       policy: "REJECT"
       update_interval: 86400
 
-  # 内网及银行
+  # ---------------------------------------------------------------------------
+  # 03  内网和国内银行  ·  私有域名、私有地址与银行域名直连
   - rule_set:
       name: "private_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.yaml"
@@ -42,9 +53,15 @@ before:
       policy: "DIRECT"
       update_interval: 86400
 
+# =============================================================================
+# 个人规则插入位置  ·  构建时自动合并 Custom.yaml，请勿在此重复粘贴。
+# =============================================================================
+
+# B  以下公共规则仅处理前面未命中的请求。
 after:
 
-  # AI 服务
+  # ---------------------------------------------------------------------------
+  # 04  AI 与通信服务  ·  OpenAI、Anthropic、Talkatone 和通用 AI 集合
   - rule_set:
       name: "openai_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.yaml"
@@ -66,7 +83,8 @@ after:
       policy: "AI"
       update_interval: 86400
 
-  # 流媒体
+  # ---------------------------------------------------------------------------
+  # 05  流媒体  ·  Apple TV、YouTube、Netflix、HBO、Spotify、TikTok
   - rule_set:
       name: "appletv_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-tvplus.yaml"
@@ -98,7 +116,8 @@ after:
       policy: "Stream"
       update_interval: 86400
 
-  # Apple
+  # ---------------------------------------------------------------------------
+  # 06  Apple  ·  大陆资源优先直连，其余 Apple 服务交给 Apple 组
   - rule_set:
       name: "apple_cn_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.yaml"
@@ -115,7 +134,8 @@ after:
       policy: "Apple"
       update_interval: 86400
 
-  # 游戏
+  # ---------------------------------------------------------------------------
+  # 07  游戏  ·  先匹配国内资源，再处理 Steam 与游戏集合
   - rule_set:
       name: "steamcn_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.yaml"
@@ -142,7 +162,8 @@ after:
       policy: "DIRECT"
       update_interval: 86400
 
-  # 社交
+  # ---------------------------------------------------------------------------
+  # 08  社交与通信  ·  Telegram、Discord、Reddit、X 等走 Social
   - rule_set:
       name: "telegram_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.yaml"
@@ -179,7 +200,8 @@ after:
       policy: "Social"
       update_interval: 86400
 
-  # 支付与交易
+  # ---------------------------------------------------------------------------
+  # 09  支付与交易  ·  PayPal 走 AI，币安、OKX、Gate 直连，Kraken 等走 Pay
   - rule_set:
       name: "paypal_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.yaml"
@@ -211,7 +233,8 @@ after:
       policy: "Pay"
       update_interval: 43200
 
-  # 开发与软件
+  # ---------------------------------------------------------------------------
+  # 10  开发与软件  ·  微软国内资源优先于通用微软域名
   - rule_set:
       name: "github_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.yaml"
@@ -238,7 +261,8 @@ after:
       policy: "General"
       update_interval: 86400
 
-  # 国内服务
+  # ---------------------------------------------------------------------------
+  # 11  国内服务  ·  平台、电商、视频、协作、运营商与小米等直连
   - rule_set:
       name: "alibaba_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/alibaba.yaml"
@@ -335,7 +359,9 @@ after:
       policy: "DIRECT"
       update_interval: 86400
 
-  # 服务网段优先于区域规则
+  # ---------------------------------------------------------------------------
+  # 12  服务网段  ·  Telegram、Netflix、Google 优先于地区网段
+  # IP 列表由 Actions 更新。修改出口时只改本文件中的 policy。
   - rule_set:
       name: "Telegram-IP"
       match: "https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Egern/Rules/Telegram-IP.yaml"
@@ -352,7 +378,8 @@ after:
       policy: "General"
       update_interval: 86400
 
-  # 区域分流
+  # ---------------------------------------------------------------------------
+  # 13  区域分流  ·  先判断国内外域名，再让已知大陆 IP 直连
   - rule_set:
       name: "cn_domain"
       match: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml"
@@ -368,3 +395,5 @@ after:
       match: "https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Egern/Rules/China-IP.yaml"
       policy: "DIRECT"
       update_interval: 86400
+
+# 未命中以上规则时，由主配置的 default 交给 General。模块内不重复写兜底。
