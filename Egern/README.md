@@ -2,6 +2,20 @@
 
 日常只编辑 [Modules/Custom.yaml](Modules/Custom.yaml)。主配置只引用 [Modules/Routing.yaml](Modules/Routing.yaml)。仓库公开，请勿提交任何节点、密钥、凭据、订阅地址或完整客户端配置。
 
+## 快速定位
+
+| 想做什么 | 打开哪里 | 如何维护 |
+|---|---|---|
+| 新增、删除或临时停用分流 | [Custom.yaml](Modules/Custom.yaml) 中搜索「新增规则写在这里」 | 手动编辑，按顺序首条命中 |
+| 调整已有分流 | 同一文件的 02.01 至 02.05 | 依次为 Pay、General、AI 产品、第三方服务和 AI 网段 |
+| 让域名返回真实 IP | 同一文件的 01 区 | 只影响 Fake IP，不指定流量出口 |
+| 调整公共规则的顺序和出口 | [Order.yaml](Sources/Order.yaml) | 只在需要调整整组时修改 |
+| 核对客户端实际加载的内容 | [Routing.yaml](Modules/Routing.yaml) | 自动生成，不直接编辑 |
+| 查看公共 IPv4 与 IPv6 网段 | [五份 IP 库](Rules/) | 自动同步，策略由 Order.yaml 指定 |
+| 查看自动维护机制 | [构建脚本](../scripts/build_egern.rb) 和 [工作流](../.github/workflows/build-egern.yml) | 仅在改变构建逻辑或更新周期时修改 |
+
+注释中的示例默认不生效。停用多行规则时，请同时注释规则类型、匹配值、策略名和附加字段。只改注释时，任务可以成功运行而不产生新的分流提交。
+
 ## 在 Egern 中使用
 
 保留原来的 DNS、节点、策略组、两条 DoH 地址出口及 General 兜底。删除已经迁入模块的本地真实 IP 列表和分流规则，避免重复。把下列模块放在主配置最后。已有其他模块时合并到同一列表。
