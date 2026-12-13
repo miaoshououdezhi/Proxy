@@ -1,10 +1,22 @@
-# Egern · 自定义内容
-# 日常维护只改本文件。提交后由 GitHub Actions 生成 Routing.yaml。
-# 请勿填写节点、凭据或订阅地址。以下内容在公开仓库中可见。
+# =============================================================================
+# Egern  ·  个人规则维护
+# =============================================================================
+# 快速定位  在文件内搜索「02.00」就能找到新增分流规则的位置。
+# 01    真实 IP 域名例外     02    手写分流规则
+# 02.01 Pay / MEXC          02.02 General          02.03 Claude / Anthropic
+# 02.04 登录与第三方服务      02.05 AI 网段
+# 修改本文件并提交到 main。构建成功后，在 Egern 刷新 Routing.yaml 即可。
+# 仓库公开，请勿写入节点信息、凭据或订阅地址。
+# =============================================================================
 name: Custom Rules
 
-# 01 · 需要真实 IP 的域名。仅影响 Fake IP，不指定分流出口。
-# 通配符请加引号。要同时覆盖根域名和子域名时，两项都要保留。
+# =============================================================================
+# 01  真实 IP 域名例外  ·  real_ip_domains
+# =============================================================================
+# 这里指定哪些域名使用真实 IP。要选择 AI、Pay、直连等出口，请到下方 02 区。
+# 根域名和通配符分开写。以下为示例，默认不生效。
+#   - "example.org"
+#   - "*.example.org"
 real_ip_domains:
 
   # 局域网、智能家居与网络连通性
@@ -224,12 +236,35 @@ real_ip_domains:
   - "pub.3gppnetwork.org"
   - "*.pub.3gppnetwork.org"
 
-# 02 · 分流按下列顺序匹配，位置在广告、内网和国内银行之后。
-# domain 仅匹配完整域名，domain_suffix 同时匹配根域名和子域名。
-# IP 规则使用 no_resolve，避免为匹配网段额外解析域名。
+# =============================================================================
+# 02  手写分流规则  ·  开始
+# =============================================================================
+# 处理顺序  DoH 出口 → 广告过滤 → 内网与国内银行 → 本区 → 公共业务和区域规则
+# 从上往下，命中即停止。若同一域名有例外，请把精确匹配放在宽泛规则之前。
+# 只保留下面这一个 rules 键。删除或停用时，请整条处理，包括 match、policy 等字段。
 rules:
 
-  # Pay · 支付及指定服务
+  # ┌──────────────────────────────────────────────────────────────
+  # │ 02.00  新增规则写在这里
+  # └──────────────────────────────────────────────────────────────
+  # 复制下面任一示例到插入标记下方，去掉「# 」并保留短横线前的两个空格。
+  # domain 只匹配完整域名。domain_suffix 同时匹配根域名及所有子域名。
+  # IP 规则保留 no_resolve，避免仅为匹配网段而额外查询 DNS。
+  # 可用出口  General、WI-FI、Mobile、AI、Pay、Stream、Social、Games、Apple、DIRECT、REJECT
+  #
+  # - domain:        {match: "login.example.org", policy: "Pay"}
+  # - domain_suffix: {match: "example.org", policy: "AI"}
+  # - ip_cidr:       {match: "192.0.2.0/24", policy: "DIRECT", no_resolve: true}
+  # - ip_cidr6:      {match: "2001:db8::/32", policy: "General", no_resolve: true}
+
+  # ▼ 在此行下方新增规则。此处优先于下面已有的个人分流。
+
+  # ▲ 新增区结束。以下已有规则也可以直接增删。
+
+  # ---------------------------------------------------------------------------
+  # 02.01  Pay  ·  MEXC 与指定服务
+  # ---------------------------------------------------------------------------
+  # MEXC 主域名与其他后缀，含各自的子域名。
   - domain_suffix:
       match: "mexc.com"
       policy: "Pay"
@@ -242,6 +277,8 @@ rules:
   - domain_suffix:
       match: "mexc.fm"
       policy: "Pay"
+
+  # 其他指定走 Pay 的域名，包括 mocortech.com 与 kbb.com。
   - domain_suffix:
       match: "mocortech.com"
       policy: "Pay"
@@ -269,12 +306,17 @@ rules:
   - domain_suffix:
       match: "engagelab.cc"
       policy: "Pay"
+
+  # 单个 IPv4 地址，使用 /32 精确匹配。
   - ip_cidr:
       match: "124.243.137.219/32"
       policy: "Pay"
       no_resolve: true
 
-  # General · 通用代理
+  # ---------------------------------------------------------------------------
+  # 02.02  General  ·  云服务商站点
+  # ---------------------------------------------------------------------------
+  # General 按当前网络选择 WI-FI 或 Mobile。
   - domain_suffix:
       match: "lazycat.com"
       policy: "General"
@@ -282,7 +324,10 @@ rules:
       match: "shlii.io"
       policy: "General"
 
-  # AI · 模型与产品域名
+  # ---------------------------------------------------------------------------
+  # 02.03  AI  ·  Claude、Anthropic 与相关产品
+  # ---------------------------------------------------------------------------
+  # 产品域名、用户内容与 MCP 服务，含子域名。
   - domain_suffix:
       match: "claude.ai"
       policy: "AI"
@@ -338,7 +383,10 @@ rules:
       match: "claudestudio.com"
       policy: "AI"
 
-  # AI · 登录、验证和相关服务
+  # ---------------------------------------------------------------------------
+  # 02.04  AI  ·  登录、验证和第三方服务
+  # ---------------------------------------------------------------------------
+  # Intercom 客服与消息服务。
   - domain_suffix:
       match: "intercom.io"
       policy: "AI"
@@ -351,21 +399,28 @@ rules:
   - domain_suffix:
       match: "intercom-messenger.com"
       policy: "AI"
+
+  # 风控与人机验证。
   - domain_suffix:
       match: "siftscience.com"
       policy: "AI"
   - domain_suffix:
       match: "hcaptcha.com"
       policy: "AI"
+  # Cloudflare 验证域名仅做精确匹配。此规则也会影响其他网站调用同一域名的请求。
   - domain:
       match: "challenges.cloudflare.com"
       policy: "AI"
+
+  # 身份验证与用户核验。
   - domain_suffix:
       match: "withpersona.com"
       policy: "AI"
   - domain_suffix:
       match: "yoti.com"
       policy: "AI"
+
+  # 功能实验、访问统计、监控与支付相关请求。
   - domain_suffix:
       match: "statsigapi.net"
       policy: "AI"
@@ -384,6 +439,8 @@ rules:
   - domain:
       match: "us.sentry.io"
       policy: "AI"
+
+  # 消息推送、网站资源及第三方登录。
   - domain:
       match: "fcmtoken.googleapis.com"
       policy: "AI"
@@ -400,7 +457,10 @@ rules:
       match: "anthropic.com.cdn.cloudflare.net"
       policy: "AI"
 
-  # AI · 指定网段
+  # ---------------------------------------------------------------------------
+  # 02.05  AI  ·  指定 IPv4 网段
+  # ---------------------------------------------------------------------------
+  # 仅在目标 IP 已知时匹配。共享网段也可能覆盖其他服务。
   - ip_cidr:
       match: "34.8.0.0/16"
       policy: "AI"
@@ -417,3 +477,7 @@ rules:
       match: "153.61.224.0/22"
       policy: "AI"
       no_resolve: true
+
+  # ===========================================================================
+  # 02  手写分流规则  ·  结束
+  # ===========================================================================
