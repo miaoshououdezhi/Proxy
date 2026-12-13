@@ -1,7 +1,11 @@
-# 由 scripts/build_egern.rb 转为 Egern 双栈规则集。
+# Egern  ·  中国大陆  ·  公共 IP 规则集
+# 自动生成。手写例外请改 Modules/Custom.yaml，更改整组出口请改 Sources/Order.yaml。
+# 匹配任一网段即命中。no_resolve 只检查已知 IP，不为匹配本表额外查询 DNS。
 # 上游 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list
 # 上游许可见同目录 LICENSE。
 no_resolve: true
+
+# IPv4 网段  ·  4137 条
 ip_cidr_set:
   - "1.1.8.0/24"
   - "1.2.4.0/24"
@@ -4140,6 +4144,8 @@ ip_cidr_set:
   - "223.252.222.0/24"
   - "223.255.236.0/22"
   - "223.255.252.0/23"
+
+# IPv6 网段  ·  1287 条
 ip_cidr6_set:
   - "2001:250::/30"
   - "2001:254::/33"

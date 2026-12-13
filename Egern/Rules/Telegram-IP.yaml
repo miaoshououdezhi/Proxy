@@ -1,7 +1,11 @@
-# 由 scripts/build_egern.rb 转为 Egern 双栈规则集。
+# Egern  ·  Telegram  ·  公共 IP 规则集
+# 自动生成。手写例外请改 Modules/Custom.yaml，更改整组出口请改 Sources/Order.yaml。
+# 匹配任一网段即命中。no_resolve 只检查已知 IP，不为匹配本表额外查询 DNS。
 # 上游 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.list
 # 上游许可见同目录 LICENSE。
 no_resolve: true
+
+# IPv4 网段  ·  8 条
 ip_cidr_set:
   - "91.105.192.0/23"
   - "91.108.4.0/22"
@@ -11,6 +15,8 @@ ip_cidr_set:
   - "95.161.64.0/20"
   - "149.154.160.0/20"
   - "185.76.151.0/24"
+
+# IPv6 网段  ·  4 条
 ip_cidr6_set:
   - "2001:67c:4e8::/48"
   - "2001:b28:f23c::/47"

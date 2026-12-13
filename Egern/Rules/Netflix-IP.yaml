@@ -1,7 +1,11 @@
-# 由 scripts/build_egern.rb 转为 Egern 双栈规则集。
+# Egern  ·  Netflix  ·  公共 IP 规则集
+# 自动生成。手写例外请改 Modules/Custom.yaml，更改整组出口请改 Sources/Order.yaml。
+# 匹配任一网段即命中。no_resolve 只检查已知 IP，不为匹配本表额外查询 DNS。
 # 上游 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.list
 # 上游许可见同目录 LICENSE。
 no_resolve: true
+
+# IPv4 网段  ·  36 条
 ip_cidr_set:
   - "9.187.0.0/16"
   - "9.188.0.0/16"
@@ -39,6 +43,8 @@ ip_cidr_set:
   - "198.45.48.0/20"
   - "207.45.72.0/22"
   - "208.75.76.0/22"
+
+# IPv6 网段  ·  86 条
 ip_cidr6_set:
   - "2607:fb10::/32"
   - "2620:10c:7000::/44"

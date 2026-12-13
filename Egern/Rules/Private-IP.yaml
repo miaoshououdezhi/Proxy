@@ -1,7 +1,11 @@
-# 由 scripts/build_egern.rb 转为 Egern 双栈规则集。
+# Egern  ·  私有与保留地址  ·  公共 IP 规则集
+# 自动生成。手写例外请改 Modules/Custom.yaml，更改整组出口请改 Sources/Order.yaml。
+# 匹配任一网段即命中。no_resolve 只检查已知 IP，不为匹配本表额外查询 DNS。
 # 上游 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.list
 # 上游许可见同目录 LICENSE。
 no_resolve: true
+
+# IPv4 网段  ·  16 条
 ip_cidr_set:
   - "0.0.0.0/8"
   - "10.0.0.0/8"
@@ -19,6 +23,8 @@ ip_cidr_set:
   - "198.51.100.0/24"
   - "203.0.113.0/24"
   - "224.0.0.0/3"
+
+# IPv6 网段  ·  12 条
 ip_cidr6_set:
   - "::/127"
   - "64:ff9b::/96"
