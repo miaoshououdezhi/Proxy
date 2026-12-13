@@ -1,6 +1,9 @@
+# Egern 自动维护。手写规则只改 Egern/Modules/Custom.yaml。
+# 普通提交重建 Routing.yaml。定时或手动运行时再同步五份双栈 IP 库。
 name: Build Egern routing
 
 on:
+  # 只跟踪输入与构建工具，避免生成文件反复触发构建。
   push:
     branches: [main]
     paths:
@@ -8,13 +11,16 @@ on:
       - Egern/Sources/Order.yaml
       - scripts/build_egern.rb
       - .github/workflows/build-egern.yml
+  # 计划时间为 UTC 20:37，即北京时间次日 04:37。实际启动时间取决于排队情况。
   schedule:
     - cron: '37 20 * * *'
+  # 在 Actions 页面选择 Run workflow 可手动刷新 IP 库。
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# 串行执行，避免不同任务同时提交同一批生成文件。
 concurrency:
   group: egern-routing-main
   cancel-in-progress: false
@@ -32,6 +38,7 @@ jobs:
       - name: Build module from the latest custom rules
         run: ruby scripts/build_egern.rb
 
+      # 五份文件取自同一版本。任一下载或校验失败时不会进入提交步骤。
       - name: Refresh both IP families on schedule or manual run
         if: github.event_name != 'push'
         shell: bash
@@ -51,6 +58,7 @@ jobs:
           done
           ruby scripts/build_egern.rb --lists "$lists"
 
+      # 仅提交生成的模块和 IP 列表。源文件、个人规则与 Loon 文件不在提交范围内。
       - name: Commit validated changes together
         shell: bash
         run: |
