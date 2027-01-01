@@ -25,17 +25,30 @@ https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/China-
 
 | 插件 | 作用 |
 | --- | --- |
-| [国内高频精简版](https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/China-DNS-Compact.lpx) | 推荐。约 313 KB，覆盖 2,805 个域名及其子域名，另含 .cn、.中国、.中國。 |
+| [国内高频精简版](https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/China-DNS-Compact.lpx) | 推荐。约 310 KB，上限 500 KB。覆盖常用网站、App 和 CDN，另含 .cn、.中国、.中國。 |
 | [国内轻量版](https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/China-AliDNS.lpx) | 约 40 KB，适合优先控制体积的场景。与高频精简版二选一。 |
-| [国际域名例外](https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/DNS-Exception.lpx) | 可选。显式指定 68 个国际服务域名及其子域名使用 Cloudflare。默认已用 CF 时可关闭。 |
+| [国际域名例外](https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/DNS-Exception.lpx) | 可选。显式指定部分常用国际服务及其子域名使用 Cloudflare。默认已用 CF 时可关闭。 |
 | [局域网例外](https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Plugins/LAN-DNS.lpx) | 可选。将 *.lan、home.arpa 及其子域名交给系统 DNS。仅建议在可信网络按需启用，不会自动识别 Wi-Fi。 |
 
 插件仅包含 Host 映射。分类依据是域名名单，未收录的国内站点也可能走默认解析器。应用内置 DNS 或远端代理自行解析的查询可能不经过这些映射。
 
-## 更新与来源
+## 自动更新
 
-[GitHub Actions](../.github/workflows/update-loon-china-alidns.yml) 计划每天 03:17（UTC+8）下载 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的公开加速名单。[生成脚本](../scripts/update_china_alidns.py) 将精选域名与上游取交集，保留中国域名后缀，通过校验后更新轻量版。可以在 Actions 页面手动运行。
+[更新任务](https://github.com/miaoshououdezhi/Proxy/actions/workflows/update-loon-china-alidns.yml) 按北京时间计划运行。GitHub 可能延迟执行。
 
-高频精简版是 2027-01-02 的静态快照。以国内加速名单为基础，结合 [V2Fly 分类](https://github.com/v2fly/domain-list-community)、[Tranco](https://tranco-list.eu/) 与 [Cisco Umbrella](https://s3-us-west-1.amazonaws.com/umbrella-static/index.html) 的公开热度数据，补充常用 App 的配套域名。公开排行不能代表个人使用频率。国际与局域网例外也是静态文件。参见[上游许可](LICENSE-dnsmasq-china-list.txt)。
+- 每天 03:17 更新国内轻量版和高频精简版。
+- 周一 03:17 同步更新国际例外。手动选择 main 分支运行也会更新这三份插件。
+- 家庭网络插件由手工维护。任务只提交内容变化的文件。手机需在 Loon 中刷新订阅。
 
-旧的 12 MB 版本已下线。迁移时先停用旧订阅，再添加高频精简版。默认的 Cloudflare 解析器能处理名单外的域名。App 内的系统 DNS 与回落开关也会影响最终解析结果。
+[生成脚本](../scripts/update_china_alidns.py) 从 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 中筛选基础域名，精简版再结合 [V2Fly 分类](https://github.com/v2fly/domain-list-community)、[Tranco](https://tranco-list.eu/) 和 [Cisco Umbrella](https://s3-us-west-1.amazonaws.com/umbrella-static/index.html) 的公开排名，补充国内常用 App 的接口及 CDN。国际例外保留核心域名，并同步部分服务的相关域名。已知的广告统计、测试地址和部分国际站从国内清单中排除。移除解析映射不会拦截请求。
+
+下载或校验失败时不提交。校验涵盖条数、体积、映射冲突、重复项和相对上次的域名变动量。任务失败可在 Actions 中查看日志。上游数据可能误分类，公开排名也不能代表个人使用频率。参见[上游许可](LICENSE-dnsmasq-china-list.txt)。
+
+## 本地验证
+
+在仓库根目录运行以下命令。第一行执行离线测试，第二行下载公开数据并更新本地三份插件，不会推送。
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_loon_dns.py' -v
+python3 scripts/update_china_alidns.py --weekly
+```
