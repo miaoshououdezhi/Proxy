@@ -1,8 +1,10 @@
-name: Update Loon China AliDNS
+name: Update Loon DNS
 
 on:
   schedule:
-    - cron: "17 19 * * *"
+    # UTC+8 03:17. Monday also refreshes the optional Cloudflare plugin.
+    - cron: '17 19 * * 0'
+    - cron: '17 19 * * 1-6'
   workflow_dispatch:
 
 permissions:
@@ -14,40 +16,37 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Download upstream domain list
-        run: >-
-          curl --fail --location --retry 3 --retry-all-errors
-          --output /tmp/accelerated-domains.china.conf
-          https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf
+      - name: Test validation and failure handling
+        run: python3 -m unittest discover -s scripts -p 'test_loon_dns.py' -v
 
-      - name: Generate Loon plugin
-        run: >-
-          python3 scripts/update_china_alidns.py
-          --source /tmp/accelerated-domains.china.conf
-          --output Loon/Plugins/China-AliDNS.lpx
-
-      - name: Validate generated plugin
+      - name: Generate and validate Loon DNS subscriptions
+        env:
+          WEEKLY: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '17 19 * * 0' }}
         run: |
-          grep -Fxq '[Host]' Loon/Plugins/China-AliDNS.lpx
-          grep -Fxq '*.cn = server:https://dns.alidns.com/dns-query' Loon/Plugins/China-AliDNS.lpx
-          entries="$(grep -Fc ' = server:https://dns.alidns.com/dns-query' Loon/Plugins/China-AliDNS.lpx)"
-          test "$entries" -ge 200
-          test "$entries" -le 1000
-          test "$(wc -c < Loon/Plugins/China-AliDNS.lpx)" -le 262144
+          set -euo pipefail
+          args=()
+          if [[ "$WEEKLY" == "true" ]]; then args+=(--weekly); fi
+          python3 scripts/update_china_alidns.py "${args[@]}"
 
-      - name: Commit changes
+      - name: Publish only changed DNS subscriptions
         run: |
-          if git diff --quiet -- Loon/Plugins/China-AliDNS.lpx; then
-            echo "No upstream changes"
+          set -euo pipefail
+          git add -- Loon/Plugins/China-AliDNS.lpx Loon/Plugins/China-DNS-Compact.lpx Loon/Plugins/DNS-Exception.lpx
+          if git diff --cached --quiet; then
+            echo "No subscription changes"
             exit 0
           fi
+          git diff --cached --check
+          git diff --cached --stat
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Loon/Plugins/China-AliDNS.lpx
-          git commit -m "Update Loon China AliDNS Lite plugin"
-          git push
+          git commit -m "Refresh validated Loon DNS subscriptions"
+          git push origin HEAD:main
