@@ -1,0 +1,11 @@
+#!name = 本地解析 · 家庭网络
+#!desc = 可选。仅在可信网络使用，关闭后恢复原解析方式。保留 .local 的原有行为。
+#!date = 2027-01-01
+#!tag = DNS
+
+[Host]
+
+# 家庭网络后缀
+*.lan = server:system
+home.arpa = server:system
+*.home.arpa = server:system

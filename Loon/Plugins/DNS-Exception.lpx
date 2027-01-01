@@ -1,0 +1,76 @@
+#!name = Cloudflare DoH · 指定域名
+#!desc = 可选。单独列明国际服务的解析器，默认 CF 时可省略。
+#!date = 2027-01-01
+#!tag = DNS
+
+[Host]
+
+# AI
+chatgpt.com = server:https://cloudflare-dns.com/dns-query
+*.chatgpt.com = server:https://cloudflare-dns.com/dns-query
+openai.com = server:https://cloudflare-dns.com/dns-query
+*.openai.com = server:https://cloudflare-dns.com/dns-query
+oaistatic.com = server:https://cloudflare-dns.com/dns-query
+*.oaistatic.com = server:https://cloudflare-dns.com/dns-query
+oaiusercontent.com = server:https://cloudflare-dns.com/dns-query
+*.oaiusercontent.com = server:https://cloudflare-dns.com/dns-query
+anthropic.com = server:https://cloudflare-dns.com/dns-query
+*.anthropic.com = server:https://cloudflare-dns.com/dns-query
+claude.ai = server:https://cloudflare-dns.com/dns-query
+*.claude.ai = server:https://cloudflare-dns.com/dns-query
+perplexity.ai = server:https://cloudflare-dns.com/dns-query
+*.perplexity.ai = server:https://cloudflare-dns.com/dns-query
+
+# Google 与视频
+google.com = server:https://cloudflare-dns.com/dns-query
+*.google.com = server:https://cloudflare-dns.com/dns-query
+googleapis.com = server:https://cloudflare-dns.com/dns-query
+*.googleapis.com = server:https://cloudflare-dns.com/dns-query
+googleusercontent.com = server:https://cloudflare-dns.com/dns-query
+*.googleusercontent.com = server:https://cloudflare-dns.com/dns-query
+gstatic.com = server:https://cloudflare-dns.com/dns-query
+*.gstatic.com = server:https://cloudflare-dns.com/dns-query
+googlevideo.com = server:https://cloudflare-dns.com/dns-query
+*.googlevideo.com = server:https://cloudflare-dns.com/dns-query
+youtube.com = server:https://cloudflare-dns.com/dns-query
+*.youtube.com = server:https://cloudflare-dns.com/dns-query
+youtu.be = server:https://cloudflare-dns.com/dns-query
+*.youtu.be = server:https://cloudflare-dns.com/dns-query
+ytimg.com = server:https://cloudflare-dns.com/dns-query
+*.ytimg.com = server:https://cloudflare-dns.com/dns-query
+
+# 开发协作
+github.com = server:https://cloudflare-dns.com/dns-query
+*.github.com = server:https://cloudflare-dns.com/dns-query
+github.io = server:https://cloudflare-dns.com/dns-query
+*.github.io = server:https://cloudflare-dns.com/dns-query
+githubassets.com = server:https://cloudflare-dns.com/dns-query
+*.githubassets.com = server:https://cloudflare-dns.com/dns-query
+githubusercontent.com = server:https://cloudflare-dns.com/dns-query
+*.githubusercontent.com = server:https://cloudflare-dns.com/dns-query
+gitlab.com = server:https://cloudflare-dns.com/dns-query
+*.gitlab.com = server:https://cloudflare-dns.com/dns-query
+
+# 国际服务
+wikipedia.org = server:https://cloudflare-dns.com/dns-query
+*.wikipedia.org = server:https://cloudflare-dns.com/dns-query
+wikimedia.org = server:https://cloudflare-dns.com/dns-query
+*.wikimedia.org = server:https://cloudflare-dns.com/dns-query
+telegram.org = server:https://cloudflare-dns.com/dns-query
+*.telegram.org = server:https://cloudflare-dns.com/dns-query
+t.me = server:https://cloudflare-dns.com/dns-query
+*.t.me = server:https://cloudflare-dns.com/dns-query
+instagram.com = server:https://cloudflare-dns.com/dns-query
+*.instagram.com = server:https://cloudflare-dns.com/dns-query
+facebook.com = server:https://cloudflare-dns.com/dns-query
+*.facebook.com = server:https://cloudflare-dns.com/dns-query
+x.com = server:https://cloudflare-dns.com/dns-query
+*.x.com = server:https://cloudflare-dns.com/dns-query
+twitter.com = server:https://cloudflare-dns.com/dns-query
+*.twitter.com = server:https://cloudflare-dns.com/dns-query
+reddit.com = server:https://cloudflare-dns.com/dns-query
+*.reddit.com = server:https://cloudflare-dns.com/dns-query
+discord.com = server:https://cloudflare-dns.com/dns-query
+*.discord.com = server:https://cloudflare-dns.com/dns-query
+discord.gg = server:https://cloudflare-dns.com/dns-query
+*.discord.gg = server:https://cloudflare-dns.com/dns-query
