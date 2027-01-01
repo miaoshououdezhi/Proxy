@@ -1,11 +1,11 @@
 #!name = 阿里 DoH · 国内常用域名
-#!desc = 轻量版。与扩展版二选一。覆盖 .cn、.中国、.中國 和常用服务。
+#!desc = 轻量版。与高频精简版二选一。覆盖 .cn、.中国、.中國 和常用服务。
 #!author = miaoshououdezhi
 #!homepage = https://github.com/miaoshououdezhi/Proxy
 #!icon = https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Logo/aliyun-logo-icon.png
 # Source: https://github.com/felixonmars/dnsmasq-china-list
 # Source-SHA256: 9b6fd0a07c79aaa0bb22bd34478a39cdd4d2424790d6eb0c9c635e172c47002b
-# Selected: 358 roots; skipped missing roots: 0
+# Selected: 356 roots; skipped missing roots: 0
 [Host]
 *.cn = server:https://dns.alidns.com/dns-query
 *.xn--fiqs8s = server:https://dns.alidns.com/dns-query
@@ -74,8 +74,6 @@ aliapp.org = server:https://dns.alidns.com/dns-query
 *.aliapp.org = server:https://dns.alidns.com/dns-query
 alibaba.com = server:https://dns.alidns.com/dns-query
 *.alibaba.com = server:https://dns.alidns.com/dns-query
-alibabacloud.com = server:https://dns.alidns.com/dns-query
-*.alibabacloud.com = server:https://dns.alidns.com/dns-query
 alibabagroup.com = server:https://dns.alidns.com/dns-query
 *.alibabagroup.com = server:https://dns.alidns.com/dns-query
 alicdn.com = server:https://dns.alidns.com/dns-query
@@ -636,8 +634,6 @@ wangsu.com = server:https://dns.alidns.com/dns-query
 *.wangsu.com = server:https://dns.alidns.com/dns-query
 wanmei.com = server:https://dns.alidns.com/dns-query
 *.wanmei.com = server:https://dns.alidns.com/dns-query
-webnovel.com = server:https://dns.alidns.com/dns-query
-*.webnovel.com = server:https://dns.alidns.com/dns-query
 wechat.com = server:https://dns.alidns.com/dns-query
 *.wechat.com = server:https://dns.alidns.com/dns-query
 wegame.com = server:https://dns.alidns.com/dns-query

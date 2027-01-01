@@ -1,6 +1,6 @@
 #!name = Cloudflare DoH · 指定域名
-#!desc = 可选。单独列明国际服务的解析器，默认 CF 时可省略。
-#!date = 2027-01-01
+#!desc = 可选。默认已用 Cloudflare 时可关闭。不要与国内名单重复指定同一域名。
+#!date = 2027-01-02
 #!tag = DNS
 
 [Host]
@@ -74,3 +74,85 @@ discord.com = server:https://cloudflare-dns.com/dns-query
 *.discord.com = server:https://cloudflare-dns.com/dns-query
 discord.gg = server:https://cloudflare-dns.com/dns-query
 *.discord.gg = server:https://cloudflare-dns.com/dns-query
+
+# AI 与登录
+claude.com = server:https://cloudflare-dns.com/dns-query
+*.claude.com = server:https://cloudflare-dns.com/dns-query
+claudeusercontent.com = server:https://cloudflare-dns.com/dns-query
+*.claudeusercontent.com = server:https://cloudflare-dns.com/dns-query
+pplx.ai = server:https://cloudflare-dns.com/dns-query
+*.pplx.ai = server:https://cloudflare-dns.com/dns-query
+ai.com = server:https://cloudflare-dns.com/dns-query
+*.ai.com = server:https://cloudflare-dns.com/dns-query
+grok.com = server:https://cloudflare-dns.com/dns-query
+*.grok.com = server:https://cloudflare-dns.com/dns-query
+x.ai = server:https://cloudflare-dns.com/dns-query
+*.x.ai = server:https://cloudflare-dns.com/dns-query
+mistral.ai = server:https://cloudflare-dns.com/dns-query
+*.mistral.ai = server:https://cloudflare-dns.com/dns-query
+auth0.com = server:https://cloudflare-dns.com/dns-query
+*.auth0.com = server:https://cloudflare-dns.com/dns-query
+
+# 开发与软件分发
+githubcopilot.com = server:https://cloudflare-dns.com/dns-query
+*.githubcopilot.com = server:https://cloudflare-dns.com/dns-query
+github.dev = server:https://cloudflare-dns.com/dns-query
+*.github.dev = server:https://cloudflare-dns.com/dns-query
+npmjs.org = server:https://cloudflare-dns.com/dns-query
+*.npmjs.org = server:https://cloudflare-dns.com/dns-query
+npmjs.com = server:https://cloudflare-dns.com/dns-query
+*.npmjs.com = server:https://cloudflare-dns.com/dns-query
+pypi.org = server:https://cloudflare-dns.com/dns-query
+*.pypi.org = server:https://cloudflare-dns.com/dns-query
+pythonhosted.org = server:https://cloudflare-dns.com/dns-query
+*.pythonhosted.org = server:https://cloudflare-dns.com/dns-query
+docker.com = server:https://cloudflare-dns.com/dns-query
+*.docker.com = server:https://cloudflare-dns.com/dns-query
+docker.io = server:https://cloudflare-dns.com/dns-query
+*.docker.io = server:https://cloudflare-dns.com/dns-query
+huggingface.co = server:https://cloudflare-dns.com/dns-query
+*.huggingface.co = server:https://cloudflare-dns.com/dns-query
+hf.co = server:https://cloudflare-dns.com/dns-query
+*.hf.co = server:https://cloudflare-dns.com/dns-query
+
+# 视频、图片与社交
+ggpht.com = server:https://cloudflare-dns.com/dns-query
+*.ggpht.com = server:https://cloudflare-dns.com/dns-query
+youtube-nocookie.com = server:https://cloudflare-dns.com/dns-query
+*.youtube-nocookie.com = server:https://cloudflare-dns.com/dns-query
+googleapis.dev = server:https://cloudflare-dns.com/dns-query
+*.googleapis.dev = server:https://cloudflare-dns.com/dns-query
+netflix.com = server:https://cloudflare-dns.com/dns-query
+*.netflix.com = server:https://cloudflare-dns.com/dns-query
+nflximg.net = server:https://cloudflare-dns.com/dns-query
+*.nflximg.net = server:https://cloudflare-dns.com/dns-query
+nflxvideo.net = server:https://cloudflare-dns.com/dns-query
+*.nflxvideo.net = server:https://cloudflare-dns.com/dns-query
+spotify.com = server:https://cloudflare-dns.com/dns-query
+*.spotify.com = server:https://cloudflare-dns.com/dns-query
+scdn.co = server:https://cloudflare-dns.com/dns-query
+*.scdn.co = server:https://cloudflare-dns.com/dns-query
+twimg.com = server:https://cloudflare-dns.com/dns-query
+*.twimg.com = server:https://cloudflare-dns.com/dns-query
+cdninstagram.com = server:https://cloudflare-dns.com/dns-query
+*.cdninstagram.com = server:https://cloudflare-dns.com/dns-query
+fbcdn.net = server:https://cloudflare-dns.com/dns-query
+*.fbcdn.net = server:https://cloudflare-dns.com/dns-query
+discordapp.com = server:https://cloudflare-dns.com/dns-query
+*.discordapp.com = server:https://cloudflare-dns.com/dns-query
+discordapp.net = server:https://cloudflare-dns.com/dns-query
+*.discordapp.net = server:https://cloudflare-dns.com/dns-query
+redd.it = server:https://cloudflare-dns.com/dns-query
+*.redd.it = server:https://cloudflare-dns.com/dns-query
+redditstatic.com = server:https://cloudflare-dns.com/dns-query
+*.redditstatic.com = server:https://cloudflare-dns.com/dns-query
+telegram.me = server:https://cloudflare-dns.com/dns-query
+*.telegram.me = server:https://cloudflare-dns.com/dns-query
+telegram-cdn.org = server:https://cloudflare-dns.com/dns-query
+*.telegram-cdn.org = server:https://cloudflare-dns.com/dns-query
+
+# 国际站
+webnovel.com = server:https://cloudflare-dns.com/dns-query
+*.webnovel.com = server:https://cloudflare-dns.com/dns-query
+alibabacloud.com = server:https://cloudflare-dns.com/dns-query
+*.alibabacloud.com = server:https://cloudflare-dns.com/dns-query
