@@ -56,7 +56,6 @@ LITE_DOMAINS = {
     "tenpay.com",
     "txlivecdn.com",
     "vurl.link",
-    "webnovel.com",
     "wechat.com",
     "wegame.com",
     "weixin.com",
@@ -66,7 +65,6 @@ LITE_DOMAINS = {
     "1688.com",
     "aliapp.org",
     "alibaba.com",
-    "alibabacloud.com",
     "alibabagroup.com",
     "alicdn.com",
     "aliexpress.com",
@@ -421,7 +419,7 @@ def render(upstream: set[str], source_sha256: str) -> str:
         raise ValueError("Lite domain list contains an invalid domain")
     lines = [
         "#!name = 阿里 DoH · 国内常用域名",
-        "#!desc = 轻量版。与扩展版二选一。覆盖 .cn、.中国、.中國 和常用服务。",
+        "#!desc = 轻量版。与高频精简版二选一。覆盖 .cn、.中国、.中國 和常用服务。",
         "#!author = miaoshououdezhi",
         "#!homepage = https://github.com/miaoshououdezhi/Proxy",
         "#!icon = https://raw.githubusercontent.com/miaoshououdezhi/Proxy/main/Loon/Logo/aliyun-logo-icon.png",
